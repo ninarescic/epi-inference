@@ -67,6 +67,7 @@ def kronecker(
     beta_low: float = 0.5,
     beta_high: float = 1.5,
     remove_self_loops: bool = True,
+    density_scale: float = 1.0,
 ) -> Network:
     """Generate a Kronecker graph with ``2**k`` nodes.
 
@@ -76,12 +77,18 @@ def kronecker(
         Number of Kronecker multiplications; the graph has ``2**k`` nodes.
     variant:
         One of ``"random"``, ``"hierarchical"``, ``"core-periphery"``.
+    density_scale:
+        Multiplies every entry of the chosen initiator matrix before the
+        recursive expansion (entries are clipped to ``[0, 1]`` afterward),
+        so the resulting edge count can be tuned away from the default
+        ``1.0`` (which reproduces the named variant's usual density
+        unchanged).
     """
 
     if variant not in KRONECKER_SEEDS:
         raise ValueError(f"Unknown Kronecker variant {variant!r}; choose from {list(KRONECKER_SEEDS)}")
     rng = np.random.default_rng(seed)
-    prob = KRONECKER_SEEDS[variant]
+    prob = np.clip(KRONECKER_SEEDS[variant] * density_scale, 0.0, 1.0)
     # Full edge-probability matrix via repeated Kronecker product.
     mat = prob.copy()
     for _ in range(k - 1):
