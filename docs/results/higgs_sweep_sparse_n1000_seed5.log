@@ -1,0 +1,37 @@
+Network(n_nodes=1000, n_edges=1258, density=0.0013)
+in-degree: median=1 mean=1.26 max=21 (heavy-tailed if max >> median, Higgs-like)
+
+--- n_cascades=100 | events=252 | nodes touched=171/1000 | simulate=0.1s ---
+counting     AUC=0.542 AP=0.038 F1=0.141 n_pred=232
+episir       AUC=0.534 AP=0.051 F1=0.123 n_pred=108  (took 0.1s)
+netrate_si   AUC=0.535 AP=0.067 F1=0.131 n_pred=96  (took 0.6s)
+
+--- n_cascades=200 | events=637 | nodes touched=303/1000 | simulate=0.3s ---
+counting     AUC=0.589 AP=0.068 F1=0.233 n_pred=638
+episir       AUC=0.572 AP=0.115 F1=0.241 n_pred=232  (took 0.4s)
+netrate_si   AUC=0.568 AP=0.118 F1=0.229 n_pred=229  (took 1.8s)
+
+--- n_cascades=400 | events=1207 | nodes touched=478/1000 | simulate=0.4s ---
+counting     AUC=0.644 AP=0.106 F1=0.311 n_pred=1015
+episir       AUC=0.622 AP=0.204 F1=0.367 n_pred=385  (took 0.8s)
+netrate_si   AUC=0.615 AP=0.195 F1=0.343 n_pred=404  (took 4.3s)
+
+--- n_cascades=800 | events=2571 | nodes touched=713/1000 | simulate=0.8s ---
+counting     AUC=0.755 AP=0.181 F1=0.401 n_pred=1839
+episir       AUC=0.714 AP=0.355 F1=0.538 n_pred=703  (took 1.6s)
+netrate_si   AUC=0.708 AP=0.335 F1=0.514 n_pred=734  (took 11.2s)
+
+--- n_cascades=1600 | events=5011 | nodes touched=889/1000 | simulate=1.6s ---
+counting     AUC=0.853 AP=0.250 F1=0.406 n_pred=2947
+episir       AUC=0.809 AP=0.523 F1=0.663 n_pred=1028  (took 3.7s)
+netrate_si   AUC=0.808 AP=0.464 F1=0.659 n_pred=1030  (took 20.9s)
+
+--- n_cascades=3200 | events=9782 | nodes touched=985/1000 | simulate=3.8s ---
+counting     AUC=0.939 AP=0.324 F1=0.394 n_pred=4120
+episir       AUC=0.909 AP=0.722 F1=0.744 n_pred=1426  (took 8.1s)
+netrate_si   AUC=0.910 AP=0.667 F1=0.823 n_pred=1180  (took 31.5s)
+
+--- n_cascades=6400 | events=19645 | nodes touched=1000/1000 | simulate=8.0s ---
+counting     AUC=0.986 AP=0.368 F1=0.355 n_pred=5326
+episir       AUC=0.973 AP=0.883 F1=0.779 n_pred=1696  (took 13.6s)
+netrate_si   AUC=0.965 AP=0.896 F1=0.932 n_pred=1183  (took 25.7s)

@@ -126,10 +126,17 @@ def infer_episir(cascades: pd.DataFrame, config: EpiSIRConfig) -> EpiSIRResult:
                         break
             event_parents.append((i, parents))
 
-    # Exposure (survival denominator) for candidate edges.
+    # Exposure (survival denominator) for candidate edges. Restricted to each
+    # cascade's own participants (infectious.keys() x susceptible.keys()) rather
+    # than rechecking the whole dataset-global candidate_pairs set against every
+    # cascade -- (j, i) can only have nonzero overlap here if both are already
+    # keys of this cascade's local infectious/susceptible dicts, so this is the
+    # same computation, just without the global re-scan.
     for (infectious, susceptible, _t) in cascade_intervals:
-        for (j, i) in candidate_pairs:
-            if j in infectious and i in susceptible:
+        for j in infectious:
+            for i in susceptible:
+                if j == i or (j, i) not in candidate_pairs:
+                    continue
                 ov = overlap_length(infectious[j], susceptible[i])
                 if ov > 0:
                     exposure[(j, i)] += ov
@@ -165,19 +172,34 @@ def infer_episir(cascades: pd.DataFrame, config: EpiSIRConfig) -> EpiSIRResult:
         new_beta: dict[tuple[int, int], float] = {}
         for e, exp_cnt in expected.items():
             if config.use_survival:
-                denom = exposure.get(e, 0.0) + config.epsilon
+                raw_denom = exposure.get(e, 0.0)
             else:
-                denom = opportunity.get(e, 0.0) + config.epsilon  # count, not time
-            raw = exp_cnt / denom
-            updated = max(0.0, raw - config.l1)
+                raw_denom = opportunity.get(e, 0.0)  # count, not time
+            if raw_denom <= config.epsilon:
+                # No real exposure/opportunity was ever observed for this
+                # candidate edge -- treat as no information, not a near-zero
+                # rate. Dividing by epsilon here blows up toward 1/epsilon
+                # and can dominate the whole ranking.
+                updated = 0.0
+            else:
+                raw = exp_cnt / raw_denom
+                updated = max(0.0, raw - config.l1)
             new_beta[e] = updated
             max_change = max(max_change, abs(updated - beta.get(e, 0.0)))
         beta = {e: b for e, b in new_beta.items() if b > 0.0}
 
         if config.use_background:
             for i in list(mu.keys()) + list(expected_bg.keys()):
-                denom = susceptible_time.get(i, 0.0) + config.epsilon
-                mu[i] = expected_bg.get(i, 0.0) / denom
+                s_time = susceptible_time.get(i, 0.0)
+                if s_time <= config.epsilon:
+                    # No susceptible exposure was ever observed for this node
+                    # (e.g. reinfected faster than the assumed infectious
+                    # period D, or seeded with no time left to recover) --
+                    # treat as no information rather than dividing by epsilon
+                    # and exploding.
+                    mu[i] = 0.0
+                else:
+                    mu[i] = expected_bg.get(i, 0.0) / s_time
 
         if np.isfinite(max_change) and max_change < config.tol:
             break

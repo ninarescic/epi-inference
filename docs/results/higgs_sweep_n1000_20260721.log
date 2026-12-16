@@ -1,0 +1,22 @@
+Network(n_nodes=1000, n_edges=3426, density=0.0034)
+in-degree: median=2 mean=3.43 max=79 (heavy-tailed if max >> median, Higgs-like)
+
+--- n_cascades=200 | events=12930 | nodes touched=466/1000 | simulate=4.3s ---
+counting     AUC=0.745 AP=0.045 F1=0.046 n_pred=70143
+episir       AUC=0.606 AP=0.031 F1=0.171 n_pred=4741  (took 102.3s)
+netrate_si   skipped (--include-netrate to run it; expect it to be the slow one)
+
+--- n_cascades=400 | events=21247 | nodes touched=595/1000 | simulate=6.2s ---
+counting     AUC=0.783 AP=0.047 F1=0.049 n_pred=77293
+episir       AUC=0.641 AP=0.044 F1=0.196 n_pred=5953  (took 149.5s)
+netrate_si   skipped (--include-netrate to run it; expect it to be the slow one)
+
+--- n_cascades=800 | events=40309 | nodes touched=780/1000 | simulate=12.7s ---
+counting     AUC=0.829 AP=0.049 F1=0.051 n_pred=87258
+episir       AUC=0.708 AP=0.081 F1=0.238 n_pred=7893  (took 306.8s)
+netrate_si   skipped (--include-netrate to run it; expect it to be the slow one)
+
+--- n_cascades=1600 | events=76118 | nodes touched=906/1000 | simulate=25.3s ---
+counting     AUC=0.884 AP=0.052 F1=0.051 n_pred=100778
+episir       AUC=0.796 AP=0.134 F1=0.280 n_pred=10195  (took 589.0s)
+netrate_si   skipped (--include-netrate to run it; expect it to be the slow one)

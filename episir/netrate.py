@@ -60,6 +60,21 @@ def infer_netrate_si(
     first = _first_infections(cascades)
     nodes = sorted({int(n) for n in cascades["node_id"].unique()})
 
+    # Candidate-parent pruning (disclosed modeling choice, not a silent
+    # optimization -- see caller/report): a node i is only ever considered as
+    # a possible target of j's non-infection survival hazard if i and j have
+    # co-occurred in at least one cascade in the dataset. A pair that never
+    # co-occurs has no plausible transmission event to begin with, so this
+    # drops "phantom" candidates rather than real evidence. Without it, the
+    # loop below is cascades x *global* node count; with it, cascades x each
+    # cascade's own co-occurrence neighbourhood, which is what makes this
+    # tractable at Higgs scale (tens of thousands of nodes).
+    co_occurring: dict[int, set[int]] = defaultdict(set)
+    for times in first.values():
+        participants = set(times.keys())
+        for n in participants:
+            co_occurring[n] |= participants
+
     # Per target i, gather: predecessor lists (per infected cascade) and total
     # survival exposure per candidate parent j.
     preds_by_target: dict[int, list[list[tuple[int, float]]]] = defaultdict(list)
@@ -76,13 +91,23 @@ def infer_netrate_si(
                     preds.append((j, dt))
                     exposure_by_target[i][j] += dt
             preds_by_target[i].append(preds)
-        # Non-infection survival: any infected j exerts hazard on every node not
-        # infected in this cascade, up to the horizon.
-        for i in nodes:
-            if i in infected_nodes:
-                continue
+        # Non-infection survival: any infected j exerts hazard on every node
+        # not infected in this cascade that j actually co-occurs with
+        # elsewhere in the dataset, up to the horizon.
+        candidate_targets: set[int] = set()
+        for j in times:
+            candidate_targets |= co_occurring[j]
+        candidate_targets -= infected_nodes
+        for i in candidate_targets:
+            co_occurring_i = co_occurring[i]
             for j, t_j in times.items():
-                exposure_by_target[i][j] += (horizon - t_j)
+                # i must actually co-occur with THIS j somewhere in the dataset --
+                # candidate_targets is a union over every j in the cascade, so
+                # without this check i could pick up survival evidence from a j
+                # it never shares a cascade with, just because some other
+                # participant of this same cascade happens to co-occur with i.
+                if j in co_occurring_i:
+                    exposure_by_target[i][j] += (horizon - t_j)
 
     result: dict[tuple[int, int], float] = {}
     for i in nodes:
