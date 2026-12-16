@@ -101,10 +101,19 @@ def main() -> None:
                    help="Cascade simulation seed. Defaults to --seed.")
     p.add_argument("--horizon", type=float, default=20.0)
     p.add_argument("--infectious-period", type=float, default=1.0)
-    p.add_argument("--p-forward", type=float, default=0.37,
-                   help="Forest Fire forward-burn probability; lower -> sparser graph.")
-    p.add_argument("--p-backward", type=float, default=0.32,
-                   help="Forest Fire backward-burn probability; lower -> sparser graph.")
+    # Defaults use the SPARSE Forest Fire parameters (p_forward=0.12, p_backward=0.10;
+    # mean degree ~1.26 at n=1024). These match the regime of every confirmed EPI-SIR
+    # win (Forest-Fire, horizon=20; see docs/RESULTS.md). The earlier defaults
+    # (0.37 / 0.32) give a much denser graph, where NetRate wins; pass them
+    # explicitly to reproduce the dense-graph runs.
+    p.add_argument("--p-forward", type=float, default=0.12,
+                   help="Forest Fire forward-burn probability; lower -> sparser graph. "
+                        "Default 0.12 = confirmed EPI-SIR-winning sparse regime "
+                        "(dense alternative: 0.37).")
+    p.add_argument("--p-backward", type=float, default=0.10,
+                   help="Forest Fire backward-burn probability; lower -> sparser graph. "
+                        "Default 0.10 = confirmed EPI-SIR-winning sparse regime "
+                        "(dense alternative: 0.32).")
     p.add_argument("--graph-type", choices=["forest_fire", "kronecker"], default="forest_fire",
                    help="Which graph family to generate. --n-nodes/--p-forward/--p-backward "
                         "apply to forest_fire; --kronecker-* apply to kronecker.")

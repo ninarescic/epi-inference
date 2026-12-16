@@ -56,23 +56,38 @@ Four ingredients can be ablated independently: `use_recovery`, `use_survival`,
 
 ## Honest status of the results
 
-This is a research scaffold, and the headline comparison is **not** a win yet —
-which is exactly what a clean testbed is for.
+The result against NetRate is **regime-conditional**: EPI-SIR wins in one
+well-defined regime and loses elsewhere. Confirmed results (1,000 seeds,
+Wilcoxon-verified; full table in [`docs/RESULTS.md`](docs/RESULTS.md)):
 
+| Setting | Winner |
+|---|---|
+| Forest-Fire, n=1,000–1,024, horizon=20, nc=1,600–3,200 | **EPI-SIR** (AP, 7 of 8 cascade counts) |
+| Kronecker (forced horizon=1.0), n=1,024 | NetRate |
+| SEIS timing, n=1,024 | NetRate |
+| Higgs-calibrated synthetic, n=26,005 | NetRate |
+| Crossover boundary, n=14,000 | NetRate (barely, but significant) |
+
+* **EPI-SIR wins in the small / sparse / long-horizon regime** (Forest-Fire with
+  `p_forward=0.12, p_backward=0.10`, mean degree ≈ 1.26, horizon=20, n ≈ 1,000):
+  there, reinfection events carry identifying information that SI methods
+  discard.
+* **It loses at real social-media scale.** At n=14,000 NetRate is already ahead
+  (by a small but significant margin), and at Higgs-calibrated scale
+  (n=26,005) NetRate wins clearly. On real Higgs cascades every method is near
+  chance, which none of our synthetic mimics reproduces.
+* **It also loses outside the long-horizon Forest-Fire setting** — on Kronecker
+  graphs with a forced horizon of 1.0 and on SEIS timing, where NetRate's use of
+  precise inter-infection timing dominates.
 * **The ablation works and is informative.** On SIS data, removing recovery
   collapses the method to chance (AUC ≈ 0.5, because infectious-forever makes
   every node a candidate parent); removing the survival term roughly doubles the
   number of spurious edges; reinfection handling drives the AUC/recall gains.
   Each epidemiological ingredient earns its place internally.
-* **Against NetRate, EPI-SIR does not yet win.** In the data-rich regime NetRate
-  is a very strong baseline: it exploits precise inter-infection *timing*, and on
-  these small dense graphs the first-infection signal alone nearly identifies the
-  network, so reinfection adds little NetRate can't already get. EPI-SIR is
-  competitive on ROC-AUC but noticeably worse on precision / average precision,
-  because the SIS candidate set is large and the method over-predicts edges.
-* In the **data-starved** regime (few cascades) EPI-SIR pulls slightly ahead on
-  AUC, hinting that reinfection is most useful as *identifying information* when
-  first-infection data is scarce — but this is not yet a decisive result.
+
+So the honest claim is not "EPI-SIR beats NetRate" but "EPI-SIR beats NetRate
+when the graph is small and sparse and the observation window is long enough for
+reinfection to occur; NetRate wins once scale or density grows."
 
 ## The open research problem (i.e. where to take this)
 
@@ -80,11 +95,13 @@ which is exactly what a clean testbed is for.
    Options: a stronger sparsity prior than the current L1 soft-threshold, a
    proper spike-and-slab / horseshoe prior on `beta`, or a likelihood-ratio edge
    test as post-processing.
-2. **A regime where reinfection is genuinely identifying.** Design experiments
-   where SI data is insufficient (few cascades, large sparse graphs, or nodes
-   that rarely appear as a first infection) so the extra reinfection events carry
-   information NetRate structurally cannot use. That is the setting where an
-   SIS-native method should provably win, and it is the cleanest paper hook.
+2. **A regime where reinfection is genuinely identifying — confirmed for
+   Forest-Fire.** In the small, sparse, long-horizon Forest-Fire regime
+   (n ≈ 1,000, horizon=20) EPI-SIR beats NetRate on AP at 7 of 8 cascade counts
+   (1,000 seeds). What remains open is *why* the advantage disappears at larger
+   n (crossover near n ≈ 14,000) and on Kronecker / SEIS data, whether any
+   regime at real social-media scale favours EPI-SIR, and why real Higgs
+   cascades look even harder than every synthetic mimic.
 3. **A fully consistent delay-density likelihood.** Right now attribution can use
    an exponential delay kernel while the exposure term uses overlap length; making
    both come from the same hazard density (as NetRate does) would tighten the
